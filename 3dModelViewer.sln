@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.10.12224.181 stable
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "3dModelViewer", "3dModelViewer.csproj", "{CFF7BA5C-E97F-46F7-8C12-B9582D17B1D4}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CFF7BA5C-E97F-46F7-8C12-B9582D17B1D4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CFF7BA5C-E97F-46F7-8C12-B9582D17B1D4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CFF7BA5C-E97F-46F7-8C12-B9582D17B1D4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CFF7BA5C-E97F-46F7-8C12-B9582D17B1D4}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E9200A03-A9D4-4D76-915D-5F55D4854235}
+	EndGlobalSection
+EndGlobal

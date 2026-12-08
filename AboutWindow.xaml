@@ -1,0 +1,23 @@
+<Window x:Class="ModelViewer.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="About 3D Model Viewer" Icon="Assets/Viewer.ico"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        SizeToContent="WidthAndHeight" ResizeMode="NoResize">
+    <StackPanel Width="340" Margin="24">
+        <DockPanel Margin="0,0,0,18">
+            <Image Source="Assets/Viewer.png" Width="48" Height="48" Margin="0,0,14,0" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="3D Model Viewer" FontSize="21" FontWeight="SemiBold" />
+                <TextBlock x:Name="VersionText" />
+            </StackPanel>
+        </DockPanel>
+        <TextBlock Text="Inspect 3D models with X-Ray rendering, exploded views, and measurement tools."
+                   TextWrapping="Wrap" Margin="0,0,0,12" />
+        <TextBlock x:Name="RenderingText" TextWrapping="Wrap" Margin="0,0,0,12" />
+        <TextBlock Text="Model import uses AssimpNet (MIT) and the Open Asset Import Library (BSD 3-Clause). Licence notices are included with the installation."
+                   TextWrapping="Wrap" Margin="0,0,0,18" />
+        <Button Content="Close" IsDefault="True" IsCancel="True" MinWidth="80" Padding="10,4"
+                HorizontalAlignment="Right" />
+    </StackPanel>
+</Window>

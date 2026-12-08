@@ -1,0 +1,698 @@
+<Window x:Class="ModelViewer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="3D Model Viewer" Icon="Assets/Viewer.ico" Width="1180" Height="760" MinWidth="890" MinHeight="540"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource WindowBackground}" Foreground="{DynamicResource Text}"
+        FontFamily="Segoe UI" FontSize="12" PreviewKeyDown="Window_KeyDown">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Light.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="ToolTip">
+                <Setter Property="Background" Value="{DynamicResource Raised}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Border}"/><Setter Property="Padding" Value="8,5"/>
+            </Style>
+            <Style TargetType="Menu">
+                <Setter Property="Background" Value="{DynamicResource MenuBar}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                <Setter Property="Padding" Value="5,2"/>
+            </Style>
+            <Style TargetType="MenuItem">
+                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+            </Style>
+            <Style TargetType="TextBox">
+                <Setter Property="Background" Value="{DynamicResource Input}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Border}"/><Setter Property="Padding" Value="5,3"/>
+            </Style>
+            <Style TargetType="CheckBox">
+                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="CheckBox">
+                            <DockPanel Background="Transparent">
+                                <Border x:Name="Box" Width="13" Height="13" Margin="0,0,5,0" CornerRadius="2"
+                                        Background="{DynamicResource CheckSurface}" BorderBrush="{DynamicResource CheckBorder}" BorderThickness="1">
+                                    <Path x:Name="Mark" Data="M2,5 L4,7 9,2" Stroke="{DynamicResource CheckMark}" StrokeThickness="1.4"
+                                          Visibility="Collapsed" StrokeLineJoin="Round"/>
+                                </Border>
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Box" Property="Background" Value="{DynamicResource CheckSelected}"/>
+                                    <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="{x:Null}">
+                                    <Setter TargetName="Mark" Property="Data" Value="M2,5.5 H9"/>
+                                    <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value="0.5"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style TargetType="ComboBox">
+                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                <Setter Property="Background" Value="{DynamicResource Raised}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Border}"/>
+                <Setter Property="Padding" Value="7,4"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ComboBox">
+                            <Grid>
+                                <ToggleButton x:Name="DropdownButton" Focusable="False" ClickMode="Press"
+                                              IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <Border x:Name="Frame" Background="{DynamicResource Raised}" BorderBrush="{DynamicResource StrongBorder}" BorderThickness="1" CornerRadius="3">
+                                                <Path Data="M0,0 L4,4 8,0" Stroke="{DynamicResource Muted}" StrokeThickness="1.3"
+                                                      HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+                                                <Trigger Property="IsChecked" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource Pressed}"/></Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                </ToggleButton>
+                                <ContentPresenter Margin="8,0,23,1" VerticalAlignment="Center" IsHitTestVisible="False"
+                                                  Content="{TemplateBinding SelectionBoxItem}"
+                                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+                                <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True"
+                                       IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
+                                    <Border Background="{DynamicResource PopupSurface}" BorderBrush="{DynamicResource StrongBorder}" BorderThickness="1" CornerRadius="3"
+                                            MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                        <ScrollViewer CanContentScroll="True"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="ComboBoxItem">
+                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ComboBoxItem">
+                            <Border x:Name="Row" Background="Transparent" Padding="8,5">
+                                <ContentPresenter/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Selection}"/></Trigger>
+                                <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="TextButton" TargetType="Button">
+                <Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="Background" Value="{DynamicResource Raised}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Border}"/><Setter Property="Padding" Value="7,4"/>
+                <Setter Property="Margin" Value="0,0,4,0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Frame" CornerRadius="3" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource Pressed}"/></Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value="0.45"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource TextButton}">
+                <Setter Property="Width" Value="49"/><Setter Property="Height" Value="43"/>
+                <Setter Property="FontSize" Value="10"/><Setter Property="Padding" Value="2"/>
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <StackPanel HorizontalAlignment="Center">
+                                <Path Data="{Binding Tag, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                      StrokeThickness="1.6" Stretch="Uniform" Width="17" Height="17"
+                                      Margin="0,0,0,3" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <TextBlock Text="{Binding}" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="ToolSeparator" TargetType="Border">
+                <Setter Property="Width" Value="1"/><Setter Property="Height" Value="34"/>
+                <Setter Property="Background" Value="{DynamicResource Border}"/><Setter Property="Margin" Value="5,0,9,0"/>
+            </Style>
+            <Style TargetType="TreeViewItem">
+                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TreeViewItem">
+                            <StackPanel>
+                                <DockPanel MinHeight="23">
+                                    <ToggleButton x:Name="Expander" Focusable="False" Width="15" Height="20"
+                                                  IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border Background="Transparent">
+                                                    <Path x:Name="Chevron" Data="M1,1 L5,5 1,9" Stroke="{DynamicResource Chevron}"
+                                                          StrokeThickness="1.3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsChecked" Value="True"><Setter TargetName="Chevron" Property="Data" Value="M1,2 L5,6 9,2"/></Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                    <ContentPresenter x:Name="PART_Header" ContentSource="Header" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <ItemsPresenter x:Name="Children" Margin="14,0,0,0" Visibility="Collapsed"/>
+                            </StackPanel>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsExpanded" Value="True"><Setter TargetName="Children" Property="Visibility" Value="Visible"/></Trigger>
+                                <Trigger Property="HasItems" Value="False"><Setter TargetName="Expander" Property="Visibility" Value="Hidden"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="SettingLabel" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Margin" Value="0,3,10,3"/>
+            </Style>
+            <Style x:Key="SettingsPanel" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource PopupSurface}"/><Setter Property="BorderBrush" Value="{DynamicResource StrongBorder}"/>
+                <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="5"/>
+                <Setter Property="Padding" Value="14"/><Setter Property="Margin" Value="0,5,4,4"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
+            <Menu>
+                <MenuItem Header="_File"><MenuItem Header="_Open…" InputGestureText="Ctrl+O" Click="OpenFile_Click"/></MenuItem>
+                <MenuItem Header="_View">
+                    <MenuItem Header="_Fit to View" InputGestureText="F" Click="FitToView_Click"/>
+                    <MenuItem Header="Fit _Selected" InputGestureText="Shift+F" Click="FitSelected_Click"/>
+                    <MenuItem Header="_Reset View" InputGestureText="Home" Click="ResetView_Click"/>
+                    <Separator/>
+                    <MenuItem Header="_Front" Tag="Front" Click="StandardView_Click"/>
+                    <MenuItem Header="_Back" Tag="Back" Click="StandardView_Click"/>
+                    <MenuItem Header="_Left" Tag="Left" Click="StandardView_Click"/>
+                    <MenuItem Header="_Right" Tag="Right" Click="StandardView_Click"/>
+                    <MenuItem Header="_Top" Tag="Top" Click="StandardView_Click"/>
+                    <MenuItem Header="_Isometric" Tag="Iso" Click="StandardView_Click"/>
+                    <Separator/>
+                    <MenuItem Header="Toggle _Projection" InputGestureText="P" Click="Projection_Click"/>
+                    <MenuItem Header="Scene _Explorer" InputGestureText="Ctrl+E" Click="Explorer_Click"/>
+                </MenuItem>
+                <MenuItem Header="_Help">
+                    <MenuItem Header="_About 3D Model Viewer" Click="About_Click"/>
+                </MenuItem>
+            </Menu>
+        </Border>
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Border}"
+                BorderThickness="0,0,0,1" Padding="9,7">
+            <WrapPanel ItemHeight="46">
+                <Button Style="{StaticResource IconButton}" Content="Open" Click="OpenFile_Click" ToolTip="Open a 3D model (Ctrl+O)" 
+                        Tag="M1,5 H8 L10,7 H21 V19 H1 Z M1,8 H21"/>
+                <Border Style="{StaticResource ToolSeparator}"/>
+                <Button Style="{StaticResource IconButton}" Content="Fit" Click="FitToView_Click" ToolTip="Fit all visible objects to the viewport (F)" x:Name="FitButton"
+                        Tag="M2,9 V3 H8 M16,3 H22 V9 M22,15 V21 H16 M8,21 H2 V15"/>
+                <Button Style="{StaticResource IconButton}" Content="Fit selected" Click="FitSelected_Click" ToolTip="Fit selected objects and groups (Shift+F)" x:Name="FitSelectionButton" Width="65"
+                        Tag="M2,8 V3 H7 M17,3 H22 V8 M22,16 V21 H17 M7,21 H2 V16 M8,12 H16 M12,8 V16"/>
+                <Button Style="{StaticResource IconButton}" Content="Reset" Click="ResetView_Click" ToolTip="Restore a fitted isometric view (Home)" 
+                        Tag="M4,10 A8,8 0 1 1 6,18 M4,4 V10 H10"/>
+                <Border Style="{StaticResource ToolSeparator}"/>
+                <Button Style="{StaticResource IconButton}" Content="Front" Click="StandardView_Click" ToolTip="Front view" 
+                        Tag="M4,4 H20 V20 H4 Z M8,16 V8 H16 M8,12 H14"/>
+                <Button Style="{StaticResource IconButton}" Content="Back" Click="StandardView_Click" ToolTip="Back view" 
+                        Tag="M4,4 H20 V20 H4 Z M9,8 V16 H13 L15,14 13,12 15,10 13,8 Z M9,12 H13"/>
+                <Button Style="{StaticResource IconButton}" Content="Left" Click="StandardView_Click" ToolTip="Left view" 
+                        Tag="M4,4 H20 V20 H4 Z M14,8 L10,12 14,16"/>
+                <Button Style="{StaticResource IconButton}" Content="Right" Click="StandardView_Click" ToolTip="Right view" 
+                        Tag="M4,4 H20 V20 H4 Z M10,8 L14,12 10,16"/>
+                <Button Style="{StaticResource IconButton}" Content="Top" Click="StandardView_Click" ToolTip="Top view" 
+                        Tag="M4,4 H20 V20 H4 Z M8,8 H16 M12,8 V16"/>
+                <Button Style="{StaticResource IconButton}" Content="Iso" Click="StandardView_Click" ToolTip="Isometric view" 
+                        Tag="M12,2 L21,7 21,17 12,22 3,17 3,7 Z M3,7 L12,12 21,7 M12,12 V22"/>
+                <Button Style="{StaticResource IconButton}" Content="Persp." Click="Projection_Click" ToolTip="Switch perspective / orthographic projection (P)" x:Name="ProjectionButton" Width="51"
+                        Tag="M3,6 H12 V18 H3 Z M15,9 L22,5 V19 L15,15 Z"/>
+                <Border Style="{StaticResource ToolSeparator}"/>
+                <StackPanel Width="146" Margin="0,0,8,0">
+                    <TextBlock Text="Rendering" Foreground="{DynamicResource Muted}" FontSize="10" Margin="2,0,0,2"/>
+                    <ComboBox x:Name="RenderMode" SelectedIndex="0" Height="25" SelectionChanged="RenderMode_Changed"
+                              ToolTip="Change how model surfaces and edges are displayed" AutomationProperties.Name="Rendering mode">
+                        <ComboBoxItem Content="X-Ray"/><ComboBoxItem Content="CAD Shaded"/>
+                        <ComboBoxItem Content="Smooth Shaded"/><ComboBoxItem Content="Solid"/>
+                        <ComboBoxItem Content="Feature Wireframe"/><ComboBoxItem Content="Mesh Wireframe"/>
+                        <ComboBoxItem Content="Custom" IsEnabled="False"/>
+                    </ComboBox>
+                </StackPanel>
+                <Button Style="{StaticResource IconButton}" Content="Lighting" Click="LightingSettings_Click" ToolTip="Open lighting controls" x:Name="LightingButton" Width="56"
+                        Tag="M12,7 A5,5 0 1 1 11.99,7 Z M12,1 V4 M12,20 V23 M1,12 H4 M20,12 H23 M4,4 L6,6 M18,18 L20,20 M4,20 L6,18 M18,6 L20,4"/>
+                <Button Style="{StaticResource IconButton}" Content="Viewport" Click="ViewportSettings_Click" ToolTip="Open rendering and navigation settings" x:Name="SettingsButton" Width="56"
+                        Tag="M3,6 H21 M3,12 H21 M3,18 H21 M8,3 V9 M16,9 V15 M10,15 V21"/>
+                <Button x:Name="ExplosionButton" Style="{StaticResource IconButton}" Content="Exploded View" Width="84"
+                        Click="ExplosionSettings_Click" ToolTip="Open Exploded View settings"
+                        Tag="M12,3 L21,7 12,11 3,7 Z M3,12 L12,16 21,12 M3,17 L12,21 21,17"/>
+                <Button x:Name="MeasureButton" Style="{StaticResource IconButton}" Content="Measure" Width="56"
+                        IsEnabled="False" Click="Measure_Click" ToolTip="Open mesh measurement tools"
+                        Tag="M2,15 L15,2 L22,9 L9,22 Z M5,12 L8,15 M9,8 L12,11 M13,4 L16,7"/>
+                <Button Style="{StaticResource IconButton}" Content="Dark mode" Click="Theme_Click"
+                        ToolTip="Switch to dark mode" x:Name="ThemeButton" Width="62"
+                        Tag="M19.5,15.5 A8,8 0 0 1 8.5,4.5 A8,8 0 1 0 19.5,15.5 Z"/>
+                <Popup x:Name="ExplosionPopup" PlacementTarget="{Binding ElementName=ExplosionButton}" Placement="Bottom"
+                       StaysOpen="False" AllowsTransparency="True" Opened="ExplosionPopup_Opened" Closed="ExplosionPopup_Closed">
+                    <Border Width="310" Style="{StaticResource SettingsPanel}" PreviewKeyDown="SettingsPanel_KeyDown"
+                            KeyboardNavigation.TabNavigation="Cycle">
+                        <StackPanel>
+                            <TextBlock Text="Exploded View" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <TextBlock x:Name="ExplosionAvailability" Text="Open a model to use Exploded View." TextWrapping="Wrap"
+                                       Foreground="{DynamicResource Muted}" Focusable="True" Margin="0,0,0,8"/>
+                            <StackPanel x:Name="ExplosionOptions" IsEnabled="False">
+                                <CheckBox x:Name="ExplosionEnabled" Content="Enable exploded view" Margin="0,0,0,10"
+                                          Checked="ExplosionOption_Changed" Unchecked="ExplosionOption_Changed"/>
+                                <DockPanel>
+                                    <TextBlock Text="Explosion amount" Style="{StaticResource SettingLabel}"/>
+                                    <TextBlock x:Name="ExplosionAmountText" Text="50%" TextAlignment="Right"/>
+                                </DockPanel>
+                                <Slider x:Name="ExplosionAmount" Maximum="100" Value="50" SmallChange="1" LargeChange="10"
+                                        ValueChanged="ExplosionOption_Changed" AutomationProperties.Name="Explosion amount percent" Margin="0,0,0,8"/>
+                                <DockPanel>
+                                    <TextBlock Text="Distance multiplier" Style="{StaticResource SettingLabel}"/>
+                                    <TextBlock x:Name="ExplosionDistanceText" Text="1.00×" TextAlignment="Right"/>
+                                </DockPanel>
+                                <Slider x:Name="ExplosionDistance" Minimum="0.25" Maximum="3" Value="1" SmallChange="0.05" LargeChange="0.25"
+                                        ValueChanged="ExplosionOption_Changed" AutomationProperties.Name="Explosion distance multiplier" Margin="0,0,0,8"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="82"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="30"/><RowDefinition Height="30"/></Grid.RowDefinitions>
+                                    <TextBlock Text="Direction" Style="{StaticResource SettingLabel}"/>
+                                    <ComboBox x:Name="ExplosionDirection" Grid.Column="1" SelectedIndex="0"
+                                              SelectionChanged="ExplosionOption_Changed" AutomationProperties.Name="Explosion direction">
+                                        <ComboBoxItem Content="Radial"/><ComboBoxItem Content="X-axis"/>
+                                        <ComboBoxItem Content="Y-axis"/><ComboBoxItem Content="Z-axis"/>
+                                    </ComboBox>
+                                    <TextBlock Grid.Row="1" Text="Scope" Style="{StaticResource SettingLabel}"/>
+                                    <ComboBox x:Name="ExplosionScope" Grid.Row="1" Grid.Column="1" SelectedIndex="0"
+                                              SelectionChanged="ExplosionOption_Changed" AutomationProperties.Name="Explosion scope">
+                                        <ComboBoxItem Content="Entire assembly"/><ComboBoxItem Content="Selected components only"/>
+                                    </ComboBox>
+                                </Grid>
+                                <CheckBox x:Name="ExplosionGuides" Content="Show guide lines" Margin="0,0,0,7"
+                                          Checked="ExplosionOverlay_Changed" Unchecked="ExplosionOverlay_Changed"/>
+                                <CheckBox x:Name="ExplosionLabels" Content="Show component labels" Margin="0,0,0,7"
+                                          Checked="ExplosionOverlay_Changed" Unchecked="ExplosionOverlay_Changed"/>
+                                <CheckBox x:Name="ExplosionAnimation" Content="Animate assembly and disassembly" IsChecked="True" Margin="0,0,0,10"
+                                          Checked="ExplosionOption_Changed" Unchecked="ExplosionOption_Changed"/>
+                                <Button Style="{StaticResource TextButton}" Content="Reset assembly" Click="ResetExplosion_Click" HorizontalAlignment="Right"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+                <Popup x:Name="LightingPopup" PlacementTarget="{Binding ElementName=LightingButton}" Placement="Bottom"
+                       StaysOpen="False" AllowsTransparency="True" Opened="LightingPopup_Opened">
+                    <Border Width="320" Style="{StaticResource SettingsPanel}" PreviewKeyDown="SettingsPanel_KeyDown">
+                        <StackPanel>
+                            <TextBlock Text="Lighting settings" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <DockPanel Margin="0,0,0,9">
+                                <TextBlock Text="Preset" Style="{StaticResource SettingLabel}"/>
+                                <ComboBox x:Name="LightingPreset" SelectedIndex="0" SelectionChanged="LightingPreset_Changed"
+                                          AutomationProperties.Name="Lighting preset">
+                                    <ComboBoxItem Content="Default"/><ComboBoxItem Content="Studio"/>
+                                    <ComboBoxItem Content="Bright"/><ComboBoxItem Content="High contrast"/>
+                                    <ComboBoxItem Content="Flat"/><ComboBoxItem Content="Custom" IsEnabled="False"/>
+                                    <ComboBoxItem Content="X-Ray"/>
+                                </ComboBox>
+                            </DockPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="125"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="29"/><RowDefinition Height="29"/><RowDefinition Height="29"/><RowDefinition Height="29"/><RowDefinition Height="29"/><RowDefinition Height="29"/></Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="Ambient intensity" Style="{StaticResource SettingLabel}"/>
+                                <Slider x:Name="AmbientLevel" Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="100"
+                                        ValueChanged="LightValue_Changed" AutoToolTipPlacement="TopLeft" AutomationProperties.Name="Ambient intensity"/>
+                                <TextBlock Grid.Row="1" Text="Directional intensity" Style="{StaticResource SettingLabel}"/>
+                                <Slider x:Name="DirectionalLevel" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="100"
+                                        ValueChanged="LightValue_Changed" AutoToolTipPlacement="TopLeft" AutomationProperties.Name="Directional intensity"/>
+                                <TextBlock Grid.Row="2" Text="Ambient colour" Style="{StaticResource SettingLabel}"/>
+                                <TextBox x:Name="AmbientColour" Grid.Row="2" Grid.Column="1" Text="#FFFFFF" MaxLength="7"
+                                         TextChanged="LightColour_Changed" ToolTip="Hex colour in #RRGGBB format" AutomationProperties.Name="Ambient colour"/>
+                                <TextBlock Grid.Row="3" Text="Directional colour" Style="{StaticResource SettingLabel}"/>
+                                <TextBox x:Name="DirectionalColour" Grid.Row="3" Grid.Column="1" Text="#FFFFFF" MaxLength="7"
+                                         TextChanged="LightColour_Changed" ToolTip="Hex colour in #RRGGBB format" AutomationProperties.Name="Directional colour"/>
+                                <TextBlock Grid.Row="4" Text="Azimuth" Style="{StaticResource SettingLabel}"/>
+                                <Slider x:Name="LightAzimuth" Grid.Row="4" Grid.Column="1" Minimum="-180" Maximum="180"
+                                        ValueChanged="LightValue_Changed" AutoToolTipPlacement="TopLeft" AutomationProperties.Name="Azimuth"/>
+                                <TextBlock Grid.Row="5" Text="Elevation" Style="{StaticResource SettingLabel}"/>
+                                <Slider x:Name="LightElevation" Grid.Row="5" Grid.Column="1" Minimum="-90" Maximum="90"
+                                        ValueChanged="LightValue_Changed" AutoToolTipPlacement="TopLeft" AutomationProperties.Name="Elevation"/>
+                            </Grid>
+                            <CheckBox x:Name="FollowCamera" Content="Primary light follows camera" Margin="0,9,0,11"
+                                      Checked="FollowCamera_Changed" Unchecked="FollowCamera_Changed"
+                                      ToolTip="Use azimuth and elevation relative to the camera"/>
+                            <Button Style="{StaticResource TextButton}" Content="Reset lighting" Click="ResetLighting_Click" HorizontalAlignment="Right"/>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+                <Popup x:Name="SettingsPopup" PlacementTarget="{Binding ElementName=SettingsButton}" Placement="Bottom"
+                       StaysOpen="False" AllowsTransparency="True" Opened="SettingsPopup_Opened">
+                    <Border Width="332" Style="{StaticResource SettingsPanel}" PreviewKeyDown="SettingsPanel_KeyDown">
+                        <TabControl x:Name="ViewportSettingsTabs" Background="Transparent" BorderThickness="0" Padding="0">
+                            <TabControl.Resources>
+                                <Style TargetType="TabItem">
+                                    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="TabItem">
+                                                <Border x:Name="TabBorder" BorderThickness="0,0,0,2" Padding="10,5">
+                                                    <ContentPresenter ContentSource="Header"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource StrongBorder}"/>
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource Panel}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </TabControl.Resources>
+                            <TabItem Header="Rendering">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="420">
+                                    <StackPanel Margin="0,9,4,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="133"/><ColumnDefinition Width="*"/><ColumnDefinition Width="30"/></Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions><RowDefinition Height="29"/><RowDefinition Height="29"/></Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Text="Surface opacity (%)" Style="{StaticResource SettingLabel}"/>
+                                            <Slider x:Name="SurfaceOpacity" Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="100" Value="15"
+                                                    TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="RenderingValue_Changed"
+                                                    AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0" AutomationProperties.Name="Surface opacity (%)"/>
+                                            <TextBlock Grid.Row="0" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource Muted}" Text="{Binding ElementName=SurfaceOpacity, Path=Value}"/>
+                                            <TextBlock Grid.Row="1" Text="Surface colour" Style="{StaticResource SettingLabel}"/>
+                                            <TextBox x:Name="ModelColour" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="#D9D2C5" MaxLength="7"
+                                                     TextChanged="ViewportColour_Changed" ToolTip="Hex colour in #RRGGBB format" AutomationProperties.Name="Surface colour"/>
+                                        </Grid>
+                                        <CheckBox x:Name="UniformToggle" Content="Uniform surface shading" IsChecked="False" Margin="0,0,0,7"
+                                                      Checked="ViewportOption_Changed" Unchecked="ViewportOption_Changed"/>
+                                        <CheckBox x:Name="BackfacesToggle" Content="Show backfaces" IsChecked="False" Margin="0,0,0,7"
+                                                      Checked="ViewportOption_Changed" Unchecked="ViewportOption_Changed"/>
+                                        <CheckBox x:Name="EdgesToggle" Content="Show edges" IsChecked="True" Margin="0,0,0,7"
+                                                      Checked="ViewportOption_Changed" Unchecked="ViewportOption_Changed"/>
+                                        <CheckBox x:Name="FeaturesToggle" Content="Feature edges only" IsChecked="True" Margin="0,0,0,7"
+                                                      Checked="ViewportOption_Changed" Unchecked="ViewportOption_Changed"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="133"/><ColumnDefinition Width="*"/><ColumnDefinition Width="30"/></Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions><RowDefinition Height="29"/><RowDefinition Height="29"/><RowDefinition Height="29"/><RowDefinition Height="29"/><RowDefinition Height="29"/></Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Text="Edge colour" Style="{StaticResource SettingLabel}"/>
+                                            <TextBox x:Name="EdgeColour" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Text="#526270" MaxLength="7"
+                                                     TextChanged="ViewportColour_Changed" ToolTip="Hex colour in #RRGGBB format" AutomationProperties.Name="Edge colour"/>
+                                            <TextBlock Grid.Row="1" Text="Edge thickness (&#215;)" Style="{StaticResource SettingLabel}"/>
+                                            <Slider x:Name="EdgeThickness" Grid.Row="1" Grid.Column="1" Minimum="0.5" Maximum="3" Value="1"
+                                                    TickFrequency="0.1" IsSnapToTickEnabled="True" ValueChanged="RenderingValue_Changed"
+                                                    AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="1" AutomationProperties.Name="Edge thickness (&#215;)"/>
+                                            <TextBlock Grid.Row="1" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource Muted}" Text="{Binding ElementName=EdgeThickness, Path=Value, StringFormat=F1}"/>
+                                            <TextBlock Grid.Row="2" Text="Edge opacity (%)" Style="{StaticResource SettingLabel}"/>
+                                            <Slider x:Name="EdgeOpacity" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="100" Value="100"
+                                                    TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="RenderingValue_Changed"
+                                                    AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0" AutomationProperties.Name="Edge opacity (%)"/>
+                                            <TextBlock Grid.Row="2" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource Muted}" Text="{Binding ElementName=EdgeOpacity, Path=Value}"/>
+                                            <TextBlock Grid.Row="3" Text="Feature angle (&#176;)" Style="{StaticResource SettingLabel}"/>
+                                            <Slider x:Name="FeatureAngle" Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="89" Value="12"
+                                                    TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="RenderingValue_Changed"
+                                                    AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0" AutomationProperties.Name="Feature angle (&#176;)"/>
+                                            <TextBlock Grid.Row="3" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource Muted}" Text="{Binding ElementName=FeatureAngle, Path=Value}"/>
+                                            <TextBlock Grid.Row="4" Text="Background" Style="{StaticResource SettingLabel}"/>
+                                            <TextBox x:Name="BackgroundColour" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Text="#ECEFF1" MaxLength="7"
+                                                     TextChanged="ViewportColour_Changed" ToolTip="Hex colour in #RRGGBB format" AutomationProperties.Name="Background"/>
+                                        </Grid>
+                                        <CheckBox x:Name="GridToggle" Content="Ground grid" IsChecked="True" Margin="0,0,0,7"
+                                                      Checked="ViewportOption_Changed" Unchecked="ViewportOption_Changed"/>
+                                        <CheckBox x:Name="AxesToggle" Content="XYZ orientation indicator" IsChecked="True" Margin="0,0,0,7"
+                                                      Checked="ViewportOption_Changed" Unchecked="ViewportOption_Changed"/>
+                                        <Button Style="{StaticResource TextButton}" Content="Reset rendering" Click="ResetRendering_Click" HorizontalAlignment="Right"/>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
+                            <TabItem Header="Navigation">
+                                <StackPanel Margin="0,9,4,0">
+                                    <CheckBox x:Name="SmoothNavigation" Content="Smooth navigation" IsChecked="True" Margin="0,0,0,7"
+                                                  Checked="NavigationOption_Changed" Unchecked="NavigationOption_Changed"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="133"/><ColumnDefinition Width="*"/><ColumnDefinition Width="30"/></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions><RowDefinition Height="29"/><RowDefinition Height="29"/><RowDefinition Height="29"/><RowDefinition Height="29"/></Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Text="Smoothing (ms)" Style="{StaticResource SettingLabel}"/>
+                                        <Slider x:Name="SmoothingStrength" Grid.Row="0" Grid.Column="1" Minimum="20" Maximum="200" Value="50"
+                                                TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="NavigationOption_Changed"
+                                                AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="0" AutomationProperties.Name="Smoothing (ms)"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource Muted}" Text="{Binding ElementName=SmoothingStrength, Path=Value}"/>
+                                        <TextBlock Grid.Row="1" Text="Orbit sensitivity (&#215;)" Style="{StaticResource SettingLabel}"/>
+                                        <Slider x:Name="OrbitSensitivity" Grid.Row="1" Grid.Column="1" Minimum="0.2" Maximum="3" Value="1"
+                                                TickFrequency="0.1" IsSnapToTickEnabled="True" ValueChanged="NavigationOption_Changed"
+                                                AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="1" AutomationProperties.Name="Orbit sensitivity (&#215;)"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource Muted}" Text="{Binding ElementName=OrbitSensitivity, Path=Value, StringFormat=F1}"/>
+                                        <TextBlock Grid.Row="2" Text="Pan sensitivity (&#215;)" Style="{StaticResource SettingLabel}"/>
+                                        <Slider x:Name="PanSensitivity" Grid.Row="2" Grid.Column="1" Minimum="0.2" Maximum="3" Value="1"
+                                                TickFrequency="0.1" IsSnapToTickEnabled="True" ValueChanged="NavigationOption_Changed"
+                                                AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="1" AutomationProperties.Name="Pan sensitivity (&#215;)"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource Muted}" Text="{Binding ElementName=PanSensitivity, Path=Value, StringFormat=F1}"/>
+                                        <TextBlock Grid.Row="3" Text="Zoom sensitivity (&#215;)" Style="{StaticResource SettingLabel}"/>
+                                        <Slider x:Name="ZoomSensitivity" Grid.Row="3" Grid.Column="1" Minimum="0.2" Maximum="3" Value="1"
+                                                TickFrequency="0.1" IsSnapToTickEnabled="True" ValueChanged="NavigationOption_Changed"
+                                                AutoToolTipPlacement="TopLeft" AutoToolTipPrecision="1" AutomationProperties.Name="Zoom sensitivity (&#215;)"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource Muted}" Text="{Binding ElementName=ZoomSensitivity, Path=Value, StringFormat=F1}"/>
+                                    </Grid>
+                                    <CheckBox x:Name="NavigationInertia" Content="Inertia after drag" IsChecked="False" Margin="0,0,0,7"
+                                                  Checked="NavigationOption_Changed" Unchecked="NavigationOption_Changed"/>
+                                    <CheckBox x:Name="SmoothPresetViews" Content="Animate standard views" IsChecked="False" Margin="0,0,0,7"
+                                                  Checked="NavigationOption_Changed" Unchecked="NavigationOption_Changed"/>
+                                    <Button Style="{StaticResource TextButton}" Content="Reset navigation" Click="ResetNavigation_Click" HorizontalAlignment="Right"/>
+                                </StackPanel>
+                            </TabItem>
+                        </TabControl>
+                    </Border>
+                </Popup>
+            </WrapPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource StatusBackground}" BorderBrush="{DynamicResource Border}"
+                BorderThickness="0,1,0,0" Padding="10,5">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock x:Name="ModelStatus" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="ViewStatus" Grid.Column="1" Margin="12,0,0,0" Foreground="{DynamicResource Accent}"/>
+            </Grid>
+        </Border>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ExplorerColumn" Width="258" MinWidth="204" MaxWidth="455"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Border x:Name="ExplorerPane" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <DockPanel Margin="11,10,8,7">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource TextButton}" Content="‹" Click="Explorer_Click"
+                                ToolTip="Collapse scene explorer (Ctrl+E)" AutomationProperties.Name="Collapse scene explorer"/>
+                        <TextBlock Text="Scene explorer" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <WrapPanel Grid.Row="1" Margin="10,0,6,5">
+                        <Button x:Name="ShowAllButton" Style="{StaticResource TextButton}" Content="Show all" Click="ShowAll_Click" ToolTip="Show every scene object"/>
+                        <Button x:Name="HideButton" Style="{StaticResource TextButton}" Content="Hide" Click="HideSelected_Click" ToolTip="Hide the selection"/>
+                        <Button x:Name="IsolateButton" Style="{StaticResource TextButton}" Content="Isolate" Click="IsolateSelected_Click" ToolTip="Show only the selection and its descendants"/>
+                        <Button x:Name="RestoreButton" Style="{StaticResource TextButton}" Content="Restore" Click="RestoreVisibility_Click" ToolTip="Restore visibility from before the last hide or isolate action"/>
+                    </WrapPanel>
+                    <Grid Grid.Row="2">
+                        <TreeView x:Name="SceneTree" Background="Transparent" BorderThickness="0" Padding="6,4"
+                                  SelectedItemChanged="SceneTree_SelectedItemChanged" AutomationProperties.Name="Scene hierarchy"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+                        <TextBlock x:Name="TreeEmpty" Text="Open a model to inspect its scene." Foreground="{DynamicResource Muted}"
+                                   Margin="12,12" TextWrapping="Wrap" IsHitTestVisible="False"/>
+                    </Grid>
+                    <Border Grid.Row="3" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="11,9">
+                        <StackPanel>
+                            <TextBlock Text="Object information" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                            <TextBlock x:Name="ObjectName" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" TextWrapping="Wrap" Margin="0,0,0,3"/>
+                            <TextBlock x:Name="ObjectInfo" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+            <GridSplitter x:Name="ExplorerSplitter" Grid.Column="1" Width="5" HorizontalAlignment="Stretch"
+                          ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" Background="{DynamicResource Splitter}"
+                          ToolTip="Drag to resize the scene explorer"/>
+            <Grid Grid.Column="2" ClipToBounds="True">
+                <Border x:Name="ViewportSurface" Background="{DynamicResource ViewportBackground}" Focusable="True"
+                        MouseDown="Viewport_MouseDown" MouseUp="Viewport_MouseUp" MouseMove="Viewport_MouseMove"
+                        MouseWheel="Viewport_MouseWheel" LostMouseCapture="Viewport_LostMouseCapture" MouseLeave="Measurement_MouseLeave">
+                    <Viewport3D x:Name="Viewport" ClipToBounds="True" IsHitTestVisible="False" SizeChanged="Viewport_SizeChanged">
+                        <Viewport3D.Camera><PerspectiveCamera x:Name="Camera" FieldOfView="45"/></Viewport3D.Camera>
+                        <ModelVisual3D>
+                            <ModelVisual3D.Content>
+                                <Model3DGroup>
+                                    <AmbientLight x:Name="Ambient" Color="#505050"/>
+                                    <DirectionalLight x:Name="Primary" Color="#A0A0A0" Direction="-1,-2,-3"/>
+                                    <DirectionalLight x:Name="Fill" Color="#505050" Direction="1,0.5,2"/>
+                                </Model3DGroup>
+                            </ModelVisual3D.Content>
+                        </ModelVisual3D>
+                        <ModelVisual3D x:Name="GroundVisual"/>
+                        <ModelVisual3D x:Name="CurrentModel"/>
+                        <ModelVisual3D x:Name="EdgeVisual"/>
+                        <ModelVisual3D x:Name="TransparentVisual"/>
+                    </Viewport3D>
+                </Border>
+                <Canvas x:Name="ExplosionGuideOverlay" IsHitTestVisible="False"/>
+                <Canvas x:Name="ExplosionLabelOverlay" IsHitTestVisible="False"/>
+                <Canvas x:Name="MeasureOverlayHost" IsHitTestVisible="False"/>
+                <Button x:Name="ShowExplorerButton" Style="{StaticResource TextButton}" Content="Scene explorer ›"
+                        Click="Explorer_Click" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12"
+                        Visibility="Collapsed" ToolTip="Expand scene explorer (Ctrl+E)"/>
+                <StackPanel x:Name="EmptyView" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <Path Data="M12,2 L21,7 21,17 12,22 3,17 3,7 Z M3,7 L12,12 21,7 M12,12 V22"
+                          Stroke="{DynamicResource EmptyIcon}" StrokeThickness="1" Width="52" Height="52" Stretch="Uniform" Margin="0,0,0,14"/>
+                    <TextBlock Text="Open a 3D model" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Ctrl+O" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                </StackPanel>
+                <Canvas x:Name="Axes" Width="82" Height="82" Margin="12" HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom" IsHitTestVisible="False"/>
+                <TextBlock Text="Drag to orbit  ·  Right-drag to pan  ·  Scroll to zoom"
+                           ToolTip="Click an object to select it. Hold Ctrl to add or remove objects from the selection."
+                           Foreground="{DynamicResource Muted}" Background="{DynamicResource ViewportHint}"
+                           Padding="7,4" Margin="10" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+            </Grid>
+            <Border x:Name="MeasurePane" Grid.Column="3" Width="292" Visibility="Collapsed"
+                    Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Border}" BorderThickness="1,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="12,10,12,12">
+                        <DockPanel Margin="0,0,0,7">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource TextButton}" Content="Exit" Click="Measure_Click"
+                                    ToolTip="Exit measurement mode" AutomationProperties.Name="Exit measurement mode"/>
+                            <TextBlock Text="Measure" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBlock Text="Mesh-derived measurements" Foreground="{DynamicResource Muted}" Margin="0,0,0,8"/>
+                        <ComboBox x:Name="MeasureMode" Height="27" SelectedIndex="0" SelectionChanged="MeasureMode_Changed" AutomationProperties.Name="Measurement mode">
+                            <ComboBoxItem Content="Point-to-point distance"/><ComboBoxItem Content="Edge length"/>
+                            <ComboBoxItem Content="Face-to-face distance"/><ComboBoxItem Content="Angle"/><ComboBoxItem Content="Bounding dimensions"/>
+                        </ComboBox>
+                        <ComboBox x:Name="MeasureAngle" Height="27" SelectedIndex="0" Visibility="Collapsed" Margin="0,5,0,0"
+                                  SelectionChanged="MeasureMode_Changed" AutomationProperties.Name="Angle method">
+                            <ComboBoxItem Content="Three points"/><ComboBoxItem Content="Two straight edges"/>
+                            <ComboBoxItem Content="Two planar surfaces"/><ComboBoxItem Content="Two mesh normals"/>
+                        </ComboBox>
+                        <StackPanel x:Name="MeasureBoundsOptions" Visibility="Collapsed">
+                            <ComboBox x:Name="MeasureBoundsScope" Height="27" SelectedIndex="0" Margin="0,5,0,0" SelectionChanged="MeasureMode_Changed"
+                                      AutomationProperties.Name="Bounding dimensions scope">
+                                <ComboBoxItem Content="Entire model"/><ComboBoxItem Content="Selected component or group"/><ComboBoxItem Content="Visible components"/>
+                            </ComboBox>
+                            <ComboBox x:Name="MeasureBoundsAxes" Height="27" SelectedIndex="0" Margin="0,5,0,0" SelectionChanged="MeasureMode_Changed"
+                                      AutomationProperties.Name="Bounding dimensions axes">
+                                <ComboBoxItem Content="World axes"/><ComboBoxItem Content="Component-local axes"/>
+                            </ComboBox>
+                            <Button Style="{StaticResource TextButton}" Content="Measure bounds" Click="MeasureBounds_Click" HorizontalAlignment="Left" Margin="0,5,0,0"/>
+                        </StackPanel>
+                        <Border Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Border}" BorderThickness="1"
+                                CornerRadius="4" Padding="8" Margin="0,8,0,10">
+                            <StackPanel>
+                                <TextBlock x:Name="MeasureInstruction" TextWrapping="Wrap" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="MeasureResult" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Grid x:Name="MeasureSnapSettings">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="84"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition x:Name="MeasureSnapSettingRow" Height="30"/><RowDefinition Height="28"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Snap" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox x:Name="MeasureSnap" Grid.Column="1" SelectedIndex="0" SelectionChanged="MeasureDisplay_Changed" AutomationProperties.Name="Measurement snap mode">
+                                <ComboBoxItem Content="Automatic"/><ComboBoxItem Content="Vertex"/><ComboBoxItem Content="Feature edge"/>
+                                <ComboBoxItem Content="Edge midpoint"/><ComboBoxItem Content="Nearest point on edge"/>
+                                <ComboBoxItem Content="Planar face centre"/><ComboBoxItem Content="Surface"/><ComboBoxItem Content="Free surface point"/>
+                            </ComboBox>
+                            <TextBlock Grid.Row="1" Text="Tolerance" Style="{StaticResource SettingLabel}"/>
+                            <Slider x:Name="MeasureTolerance" Grid.Row="1" Grid.Column="1" Minimum="4" Maximum="32" Value="12" SmallChange="1" LargeChange="4"
+                                    AutoToolTipPlacement="TopLeft" VerticalAlignment="Center" ValueChanged="MeasureDisplay_Changed"
+                                    ToolTip="Snap tolerance in screen pixels" AutomationProperties.Name="Snap tolerance in screen pixels"/>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="84"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="30"/><RowDefinition Height="30"/><RowDefinition Height="30"/></Grid.RowDefinitions>
+                            <TextBlock Text="Coordinates" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox x:Name="MeasureSpace" Grid.Column="1" SelectedIndex="0" SelectionChanged="MeasureDisplay_Changed"
+                                      AutomationProperties.Name="Measurement coordinate space">
+                                <ComboBoxItem Content="Original assembly"/><ComboBoxItem Content="Displayed geometry"/>
+                            </ComboBox>
+                            <TextBlock Grid.Row="1" Text="Display units" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox x:Name="MeasureUnits" Grid.Row="1" Grid.Column="1" SelectedIndex="0" SelectionChanged="MeasureDisplay_Changed"
+                                      AutomationProperties.Name="Measurement display units">
+                                <ComboBoxItem Content="Model units"/><ComboBoxItem Content="Millimetres"/><ComboBoxItem Content="Centimetres"/>
+                                <ComboBoxItem Content="Metres"/><ComboBoxItem Content="Inches"/><ComboBoxItem Content="Feet"/>
+                            </ComboBox>
+                            <TextBlock Grid.Row="2" Text="Precision" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox x:Name="MeasurePrecision" Grid.Row="2" Grid.Column="1" SelectedIndex="2" SelectionChanged="MeasureDisplay_Changed"
+                                      AutomationProperties.Name="Measurement decimal places">
+                                <ComboBoxItem Content="0 decimals"/><ComboBoxItem Content="1 decimal"/><ComboBoxItem Content="2 decimals"/>
+                                <ComboBoxItem Content="3 decimals"/><ComboBoxItem Content="4 decimals"/><ComboBoxItem Content="5 decimals"/>
+                                <ComboBoxItem Content="6 decimals"/>
+                            </ComboBox>
+                        </Grid>
+                        <Expander Header="Source units and calibration" Margin="0,6,0,4" Foreground="{DynamicResource Text}">
+                            <StackPanel Margin="0,5,0,0">
+                                <ComboBox x:Name="MeasureSourceUnits" SelectedIndex="0" SelectionChanged="MeasureSource_Changed"
+                                          AutomationProperties.Name="Source unit assumption">
+                                    <ComboBoxItem Content="From file or unknown"/><ComboBoxItem Content="Millimetres"/><ComboBoxItem Content="Centimetres"/>
+                                    <ComboBoxItem Content="Metres"/><ComboBoxItem Content="Inches"/><ComboBoxItem Content="Feet"/>
+                                    <ComboBoxItem Content="Custom scale"/>
+                                </ComboBox>
+                                <DockPanel x:Name="MeasureCalibration" Visibility="Collapsed" Margin="0,4,0,0">
+                                    <TextBlock Text="Metres per model unit" Style="{StaticResource SettingLabel}"/>
+                                    <TextBox x:Name="MeasureCustomScale" TextChanged="MeasureSource_Changed" AutomationProperties.Name="Metres per model unit"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Expander>
+                        <TextBlock x:Name="MeasureUnitAssumption" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <WrapPanel Margin="0,0,0,6">
+                            <Button x:Name="MeasurePinButton" Style="{StaticResource TextButton}" Content="Pin" Click="MeasurePin_Click" Margin="0,0,4,0"/>
+                            <Button x:Name="MeasureCopyButton" Style="{StaticResource TextButton}" Content="Copy" Click="MeasureCopy_Click" Margin="0,0,4,0"/>
+                            <Button x:Name="MeasureClearButton" Style="{StaticResource TextButton}" Content="Clear current" Click="MeasureClear_Click"/>
+                        </WrapPanel>
+                        <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="0,7,0,0">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,5">
+                                    <Button x:Name="MeasureClearAllButton" DockPanel.Dock="Right" Style="{StaticResource TextButton}"
+                                            Content="Clear all" Click="MeasureClearAll_Click"/>
+                                    <TextBlock Text="Pinned measurements" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                </DockPanel>
+                                <StackPanel x:Name="MeasurePinnedList"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>
