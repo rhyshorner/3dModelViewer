@@ -28,6 +28,8 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);Tests\**;Installer\**;artifacts\**;Screenshots\**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Resource Include="Assets\Viewer.ico" />
     <Resource Include="Assets\Viewer.png" />
     <PackageReference Include="AssimpNet" Version="5.0.0-beta1" />

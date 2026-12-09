@@ -4,7 +4,7 @@ Date: 8 December 2026. Scope: repository separation and project identity only.
 
 ## Repository safety
 
-Before edits, Git confirmed the root as `C:\Users\IT2\source\repos\rhyshorner\3dModelViewer` and the sole configured remote as `https://github.com/rhyshorner/3dModelViewer.git` for fetch and push. Branch `main` has no commits; all supplied source files were untracked. Only this checkout's `.git` directory was found, with no nested repositories. No original repository was opened or modified. Source changes were restricted to this personal checkout; test scratch files also used the Windows temporary directory.
+Before edits, Git confirmed the root as `<personal checkout>` and the sole configured remote as `https://github.com/rhyshorner/3dModelViewer.git` for fetch and push. Branch `main` has no commits; all supplied source files were untracked. Only this checkout's `.git` directory was found, with no nested repositories. No original repository was opened or modified. Source changes were restricted to this personal checkout; test scratch files also used the Windows temporary directory.
 
 Copied Team Foundation bindings were found in the solution and project, together with two source-control sidecars. They have been removed from this checkout. The personal Git configuration was retained. Nothing was staged, committed, pushed, uploaded, or published, and Phase 1 has not begun.
 

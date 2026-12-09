@@ -25,6 +25,8 @@ dotnet publish .\3dModelViewer.csproj -c Release -r win-x64 --self-contained tru
 
 Distribute the entire published directory, including the runtime, WPF assemblies, AssimpNet.dll and assimp.dll. Do not distribute just the executable. The application icon, themes and resources are embedded. See Microsoft's [self-contained deployment documentation](https://learn.microsoft.com/dotnet/core/deploying/).
 
+Direct publish also copies the application `LICENSE` and `THIRD-PARTY-NOTICES.md` from the project. For redistribution, use the release script: it additionally copies the original Assimp package licence and the .NET/Core and Windows Desktop runtime package licence/notice files, prefixed with their framework names to prevent filename collisions. A raw `dotnet publish` directory needs those runtime notices added from the matching restored runtime packages before distribution.
+
 To build the existing Inno Setup installer, install **Inno Setup 6** and a working **Python 3** for fixture generation, then run:
 
 ```powershell
@@ -34,6 +36,8 @@ To build the existing Inno Setup installer, install **Inno Setup 6** and a worki
 Use `-DotNetPath`, `-InnoSetupPath`, or `-PythonPath` to specify executable paths. Use `-StageOnly` to publish, smoke-test, and retain the payload without compiling an installer. Each run has a unique directory under `artifacts\staging\<version>` or `artifacts\release\<version>`. The script validates version metadata, bundled runtime files and Assimp package hashes, runs targeted import/render checks, and retains the package's original notices as Third-Party-Notices.txt. Include those notices when redistributing a direct publish too (from the restored AssimpNet package's License.txt).
 
 `ReleaseVersion.props` remains the version source. Assembly/file versions add `.0`; informational and installer versions retain three components. Keep the installer AppId stable. Self-contained runtime servicing requires rebuilding and redistributing with an updated SDK/runtime.
+
+The script also creates `3DModelViewer-Portable-<version>-win-x64.zip` and a companion `.sha256`. A full build puts these beside the installer; `-StageOnly` retains them in a sibling `<run>-distribution` directory beside the staged payload. These archives contain the complete self-contained application and notices. Verify a download with `Get-FileHash -Algorithm SHA256 <archive-or-installer>` and compare its hash with the companion file.
 
 ## Targeted validation
 
@@ -55,4 +59,4 @@ The stable personal AppId is `{7295A90E-1584-49A4-9743-A427B2F7E298}`. Paths, sh
 
 Run the [manual checklist](ACCEPTANCE.md) on clean x64 Windows machines before distribution, including upgrades from the previous personal edition. Historical reports in VALIDATION.md and docs/phase-0-report.md describe the pre-migration framework and are not .NET 10 acceptance results.
 
-The build produces an unsigned local installer. Publisher identity, application licensing, asset rights, compiler licensing, signing and public release approval remain owner decisions. Nothing in the migration authorizes publication. The editable icon remains Assets/Viewer.svg; preserve the existing PNG/ICO sizes and transparency when updating it.
+The build produces an unsigned local installer. The application uses the MIT licence. Publisher identity, third-party asset rights, compiler licensing, signing and public release approval remain owner decisions. Nothing in the migration authorizes publication. The editable icon remains Assets/Viewer.svg; preserve the existing PNG/ICO sizes and transparency when updating it.

@@ -29,5 +29,5 @@ __pycache__/
 !.env.example
 /.aws/
 /.codex/
-# Copied model screenshots need an ownership/confidentiality review in Phase 1.
+# Private model screenshots remain excluded; use reviewed docs/portfolio assets.
 /Screenshots/

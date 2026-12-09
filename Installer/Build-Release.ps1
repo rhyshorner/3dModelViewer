@@ -72,12 +72,33 @@ try {
         }
     }
     Copy-Item -LiteralPath (Join-Path $package 'License.txt') -Destination (Join-Path $stage 'Third-Party-Notices.txt')
+    foreach ($framework in $runtime.runtimeOptions.includedFrameworks) {
+        $runtimePackageName = ($framework.name + '.Runtime.win-x64').ToLowerInvariant()
+        $runtimePackage = $assets.packageFolders.PSObject.Properties.Name |
+            ForEach-Object { Join-Path $_ "$runtimePackageName\$($framework.version)" } |
+            Where-Object { Test-Path -LiteralPath $_ -PathType Container } | Select-Object -First 1
+        if (!$runtimePackage) { throw "Runtime package not found for notices: $runtimePackageName" }
+        $runtimeNotices = @(Get-ChildItem -LiteralPath $runtimePackage -File |
+            Where-Object { $_.Name -match '^(LICENSE(\.TXT)?|THIRD-PARTY-NOTICES\.TXT)$' })
+        if (!$runtimeNotices.Count) { throw "Runtime licence files not found: $runtimePackageName" }
+        foreach ($notice in $runtimeNotices) {
+            Copy-Item -LiteralPath $notice.FullName -Destination (Join-Path $stage "$($framework.name)-$($notice.Name)")
+        }
+    }
     & (Join-Path $projectRoot 'Tests\Run-Validation.ps1') -Configuration Release -BuildOutput $stage -Smoke -PythonPath $PythonPath
+    $portableName = "3DModelViewer-Portable-$version-win-x64.zip"
+    Compress-Archive -Path (Join-Path $stage '*') -DestinationPath (Join-Path $compiled $portableName) -CompressionLevel Optimal
+    $portableHash = (Get-FileHash -LiteralPath (Join-Path $compiled $portableName) -Algorithm SHA256).Hash.ToLowerInvariant()
+    Set-Content -LiteralPath (Join-Path $compiled "$portableName.sha256") -Encoding Ascii -Value "$portableHash  $portableName"
     if ($StageOnly) {
         $destination = Join-Path $artifactRoot "staging\$version\$run"
         New-Item -ItemType Directory -Path $destination -Force | Out-Null
         Copy-Item -Path (Join-Path $stage '*') -Destination $destination -Recurse
+        $portableDestination = "$destination-distribution"
+        New-Item -ItemType Directory -Path $portableDestination -Force | Out-Null
+        Copy-Item -Path (Join-Path $compiled '*') -Destination $portableDestination
         Write-Host "Smoke-validated self-contained payload: $destination"
+        Write-Host "Portable archive and SHA-256: $portableDestination"
         return
     }
     & $InnoSetupPath "/DReleaseVersion=$version" "/DStageDirectory=$stage" "/O$compiled" (Join-Path $PSScriptRoot '3DModelViewer.iss')
