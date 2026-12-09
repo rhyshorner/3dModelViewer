@@ -9,8 +9,8 @@ The personal edition is now a .NET 10 WPF application for Windows x64. Its legac
 | Presentation | README, architecture and portfolio material available; expand screenshots using approved models. |
 | Licensing | MIT licence approved by the owner and included in distribution output. Retain third-party attribution and confirm screenshot model rights before public reuse. See [licensing](licensing.md). |
 | Validation | Existing import/render smoke gate available locally and in Windows CI. Resolve historical full-suite animation assertions and establish current complete-suite acceptance. |
-| Distribution | Self-contained win-x64 publish and Inno Setup retained. Complete clean-machine install, upgrade, coexistence and uninstall checks; decide signing and release approval. |
-| Public release | No push, remote tag or release is implied by preparation work. |
+| Distribution | Windows x64 installer v1.0.0 is available from [rhyshorner.com](https://rhyshorner.com), bundling the application and runtime. Complete clean-machine install, upgrade, coexistence and uninstall checks; decide signing. |
+| Public release | `3DModelViewer-Setup-1.0.0.exe` is available through the website's download buttons. Website availability does not imply a GitHub Release or completed clean-machine acceptance. |
 | Future development | Prioritise user needs after baseline acceptance; avoid structural changes solely for presentation. |
 
 Publication permission does not establish rights to relicense every inherited file or redistribute all model assets. No adoption, performance or production-use claims are made.

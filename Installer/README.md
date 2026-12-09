@@ -51,6 +51,8 @@ Python 3 and an interactive Windows session are required. If PowerShell blocks l
 
 ## Install, update, or remove
 
+The **Windows x64 installer (v1.0.0)** is available from [rhyshorner.com](https://rhyshorner.com). Select **Download Windows x64 installer (v1.0.0)** on the homepage, Projects cards or project detail page to download `3DModelViewer-Setup-1.0.0.exe`. Users only need this setup file; it bundles the application, .NET runtime and native dependencies.
+
 Run `3DModelViewer-Setup-1.0.0.exe`. Setup installs per user into `%LOCALAPPDATA%\Programs\3dModelViewer-Personal`, creates a Start menu shortcut, and offers a desktop shortcut and optional Open with registration for .glb, .gltf, .stl and .obj. Windows controls default file associations. Close running viewers before reinstalling or upgrading. Remove **3D Model Viewer (Personal)** through Settings > Apps.
 
 The stable personal AppId is `{7295A90E-1584-49A4-9743-A427B2F7E298}`. Paths, shortcuts, mutex and registration remain separate from the legacy edition; Setup refuses a directory containing the legacy executable. Existing preferences remain in memory for each session.

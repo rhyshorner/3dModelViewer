@@ -30,9 +30,9 @@ GLB/glTF, STL and OBJ are covered by the import smoke checks. The Open dialog al
 
 ## Download and install
 
-Check [GitHub Releases](https://github.com/rhyshorner/3dModelViewer/releases) for published downloads. Public release availability is not assumed; if no package is listed, build from source below.
+The **Windows x64 installer (v1.0.0)** is available from [rhyshorner.com](https://rhyshorner.com). On the homepage, Projects cards or project detail page, select **Download Windows x64 installer (v1.0.0)** to download `3DModelViewer-Setup-1.0.0.exe` directly.
 
-For a published installer, verify its companion SHA-256 file, then run `3DModelViewer-Setup-<version>.exe`. Setup installs per user and offers desktop shortcuts and optional Open with registration. Remove **3D Model Viewer (Personal)** through Windows Settings > Apps. For a portable package, extract the complete archive and run `3dModelViewer.exe`; retain all accompanying files. Local builds are unsigned.
+Double-click the downloaded `3DModelViewer-Setup-1.0.0.exe` to install. Setup installs per user without administrator privileges, creates a Start menu shortcut, and offers a desktop shortcut and optional Open with registration. Remove **3D Model Viewer (Personal)** through Windows Settings > Apps. If a companion SHA-256 file is supplied, use it to verify the download. Local builds are unsigned.
 
 Requires **Windows x64**: Windows 11 or a Windows 10 edition still receiving applicable servicing. x86 and ARM64 are outside the release target. Self-contained packages include the .NET Desktop Runtime and native Assimp library. See [installation and packaging](Installer/README.md) and the [release acceptance checklist](Installer/ACCEPTANCE.md).
 
