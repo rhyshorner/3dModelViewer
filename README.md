@@ -30,7 +30,7 @@ GLB/glTF, STL and OBJ are covered by the import smoke checks. The Open dialog al
 
 ## Download and install
 
-The **Windows x64 installer (v1.0.0)** is available from [rhyshorner.com](https://rhyshorner.com). On the homepage, Projects cards or project detail page, select **Download Windows x64 installer (v1.0.0)** to download `3DModelViewer-Setup-1.0.0.exe` directly.
+The **Windows x64 installer (v1.0.0)** is available from <a href="https://www.rhyshorner.com/projects/3d-model-viewer" target="_blank" rel="noopener noreferrer">https://www.rhyshorner.com/projects/3d-model-viewer</a>. On the project page, select **Download Windows x64 installer (v1.0.0)** to download `3DModelViewer-Setup-1.0.0.exe` directly.
 
 Double-click the downloaded `3DModelViewer-Setup-1.0.0.exe` to install. Setup installs per user without administrator privileges, creates a Start menu shortcut, and offers a desktop shortcut and optional Open with registration. Remove **3D Model Viewer (Personal)** through Windows Settings > Apps. If a companion SHA-256 file is supplied, use it to verify the download. Local builds are unsigned.
 
