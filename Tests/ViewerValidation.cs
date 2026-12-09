@@ -139,6 +139,17 @@ partial class ViewerValidation
             Console.WriteLine("PASS import, normals, bounds, aspect fit, standard views, immediate input and failed-import preservation.");
             CheckEdges();
             CheckPresets(window, view);
+            if (args.Length == 1 && args[0] == "--smoke")
+            {
+                CheckSharedInstances(window);
+                CheckModelFormats(window, view, surface);
+                var image = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                image.Render(window);
+                Check(image.PixelWidth > 0 && image.PixelHeight > 0, "WPF render target");
+                window.Close();
+                Console.WriteLine("PASS .NET 10 x64 import/render smoke checks (animation and measurement suites not run).");
+                return 0;
+            }
             CheckSmoothNavigation(window, view, surface);
             CheckSharedInstances(window);
             CheckModelFormats(window, view, surface);
@@ -1015,6 +1026,3 @@ partial class ViewerValidation
             throw new Exception(message);
     }
 }
-
-
-

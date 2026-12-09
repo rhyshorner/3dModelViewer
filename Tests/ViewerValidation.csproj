@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(ViewerOutput)' == ''">
+    <ProjectReference Include="..\3dModelViewer.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ViewerOutput)' != ''">
+    <Reference Include="3dModelViewer" HintPath="$(ViewerOutput)\3dModelViewer.dll" />
+    <Content Include="$(ViewerOutput)\assimp.dll" Link="assimp.dll" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(ViewerOutput)\runtimes\win-x64\native\assimp.dll" Link="runtimes\win-x64\native\assimp.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(ViewerOutput)\runtimes\win-x64\native\assimp.dll')" />
+    <PackageReference Include="AssimpNet" Version="5.0.0-beta1" />
+  </ItemGroup>
+</Project>

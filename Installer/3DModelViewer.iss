@@ -26,7 +26,8 @@ DisableDirPage=auto
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 MinVersion=10.0
-ArchitecturesAllowed=x86compatible and not arm64
+ArchitecturesAllowed=x64os and not arm64
+ArchitecturesInstallIn64BitMode=x64os
 WizardStyle=modern
 SetupIconFile=..\Assets\Viewer.ico
 WizardSmallImageFile=..\Assets\Viewer.png
@@ -74,26 +75,4 @@ begin
   Result := '';
   if FileExists(ExpandConstant('{app}\3dViewer_3-5.exe')) then
     Result := 'This folder contains the legacy viewer. Choose a separate folder for 3D Model Viewer (Personal).';
-end;
-
-function InitializeSetup: Boolean;
-var
-  Instructions: String;
-begin
-  Result := IsDotNetInstalled(net35, 1);
-  if Result then
-    Exit;
-
-  if GetWindowsVersion >= $0A006D60 then
-    Instructions := 'Get the standalone .NET Framework 3.5 installer for your version of Windows 11 from Microsoft.'
-  else
-    Instructions := 'Open Turn Windows features on or off, select .NET Framework 3.5 (includes .NET 2.0 and 3.0), and click OK.';
-
-  Log('.NET Framework 3.5 SP1 is required for the viewer to start.');
-  SuppressibleMsgBox(
-    '3D Model Viewer requires Microsoft .NET Framework 3.5 SP1.' + #13#10#13#10 +
-    Instructions + #13#10#13#10 +
-    'See https://learn.microsoft.com/dotnet/framework/install/dotnet-35-windows-11 for details.' + #13#10 +
-    'Run Setup again after installing the framework.',
-    mbCriticalError, MB_OK, IDOK);
 end;
