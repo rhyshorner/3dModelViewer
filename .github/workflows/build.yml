@@ -19,7 +19,13 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: global.json
+      - name: Verify SDK selection
+        shell: powershell
+        run: |
+          $expected = (Get-Content .\global.json -Raw | ConvertFrom-Json).sdk.version
+          $actual = dotnet --version
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $expected) { throw "Expected SDK $expected; selected $actual." }
       - name: Restore
         run: dotnet restore .\3dModelViewer.sln
       - name: Build Release
@@ -27,3 +33,6 @@ jobs:
       - name: Import and render smoke checks
         shell: powershell
         run: .\Tests\Run-Validation.ps1 -Configuration Release -Smoke
+      - name: Verify self-contained Windows x64 payload
+        shell: powershell
+        run: .\Installer\Build-Release.ps1 -StageOnly

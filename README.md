@@ -38,7 +38,7 @@ Requires **Windows x64**: Windows 11 or a Windows 10 edition still receiving app
 
 ## Build from source
 
-Install the **.NET 10 SDK** on Windows x64. Visual Studio with the .NET desktop workload is optional. Initial restore needs NuGet access.
+Install the **.NET 10 SDK 10.0.401** pinned in `global.json` on Windows x64. SDK selection is exact, with roll-forward and prerelease SDKs disabled; update the pin deliberately when servicing the toolchain. Visual Studio with the .NET desktop workload is optional. Initial restore needs NuGet access.
 
 ```powershell
 dotnet restore .\3dModelViewer.sln
@@ -46,6 +46,8 @@ dotnet build .\3dModelViewer.sln -c Release --no-restore
 dotnet run --project .\3dModelViewer.csproj -c Release
 # Optionally pass a model path after --
 ```
+
+Development and standard Release builds are framework-dependent Windows x64 builds. Self-contained deployment settings are applied explicitly by the [release script](Installer/README.md#publish-and-package) when publishing the installer and portable payload.
 
 ## Testing and validation
 
@@ -55,7 +57,7 @@ With Python 3 available and a Windows desktop session:
 .\Tests\Run-Validation.ps1 -Configuration Release -Smoke
 ```
 
-This existing harness generates synthetic fixtures and checks imports, normals, bounds, immediate camera controls, rendering presets, themes, edges, hierarchy and WPF bitmap rendering. Use `-PythonPath` for an explicit Python executable. Omit `-Smoke` to run the full suite, which includes animation and measurement checks; historical animation assertions remain known limitations and are not part of the CI smoke gate. See [validation details](Installer/README.md#targeted-validation). CI performs a Windows Release build and the smoke checks; it does not establish clean-machine installation acceptance.
+This existing harness generates synthetic fixtures and checks imports, normals, bounds, immediate camera controls, rendering presets, themes, edges, hierarchy and WPF bitmap rendering. Use `-PythonPath` for an explicit Python executable. Omit `-Smoke` to run the full suite, which includes animation and measurement checks; historical animation assertions remain known limitations and are not part of the CI smoke gate. See [validation details](Installer/README.md#targeted-validation). CI uses the pinned SDK for a Windows Release build, the smoke checks, and a staging-only self-contained publish with payload validation. It does not compile an installer or establish clean-machine installation acceptance.
 
 ## Technology and architecture
 

@@ -11,10 +11,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <PlatformTarget>x64</PlatformTarget>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <SelfContained>true</SelfContained>
-    <PublishSingleFile>false</PublishSingleFile>
-    <PublishTrimmed>false</PublishTrimmed>
-    <PublishAot>false</PublishAot>
+    <!-- Deployment settings are supplied explicitly by Installer/Build-Release.ps1. -->
+    <SelfContained>false</SelfContained>
     <Version>$(ReleaseVersion)</Version>
     <AssemblyVersion>$(ReleaseVersion).0</AssemblyVersion>
     <FileVersion>$(ReleaseVersion).0</FileVersion>

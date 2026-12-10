@@ -4,7 +4,7 @@ The personal edition is a .NET 10 WPF application for **Windows x64** (supported
 
 ## Run and build locally
 
-Install the **.NET 10 SDK** on Windows x64. Visual Studio is optional; when using it, install the .NET desktop development workload with .NET 10 support. From the repository root:
+Install the **.NET 10 SDK 10.0.401** pinned in `global.json` on Windows x64. The pin disables SDK roll-forward and prerelease selection, and CI installs the same version from that file. Update the pin deliberately when servicing the toolchain. Visual Studio is optional; when using it, install the .NET desktop development workload with .NET 10 support. From the repository root:
 
 ```powershell
 dotnet restore .\3dModelViewer.sln
@@ -12,18 +12,20 @@ dotnet build .\3dModelViewer.sln -c Release
 dotnet run --project .\3dModelViewer.csproj -c Release -- 'C:\Models\example.glb'
 ```
 
-Omit the model argument to open an empty viewer. The project defaults to self-contained Windows x64 output. NuGet access is needed for the initial restore. AssimpNet 5.0.0-beta1 is retained, using its .NET Standard assembly and Windows x64 native library.
+Omit the model argument to open an empty viewer. Development, standard Release builds and the validation harness are framework-dependent Windows x64 executables. The application retains its Windows x64 runtime identifier for native Assimp resolution. NuGet access is needed for the initial restore. AssimpNet 5.0.0-beta1 is retained, using its .NET Standard assembly and Windows x64 native library.
 
 ## Publish and package
 
 Publish a self-contained directory (no single-file bundling, trimming or AOT):
 
 ```powershell
-dotnet publish .\3dModelViewer.csproj -c Release -r win-x64 --self-contained true -o .\artifacts\publish
+dotnet publish .\3dModelViewer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:PublishTrimmed=false -p:PublishAot=false -o .\artifacts\publish
 .\artifacts\publish\3dModelViewer.exe
 ```
 
 Distribute the entire published directory, including the runtime, WPF assemblies, AssimpNet.dll and assimp.dll. Do not distribute just the executable. The application icon, themes and resources are embedded. See Microsoft's [self-contained deployment documentation](https://learn.microsoft.com/dotnet/core/deploying/).
+
+Deployment properties are passed explicitly during publishing rather than set as application build defaults. There are no publish profiles; `Build-Release.ps1` supplies the same properties for installer and portable releases. Validation against a staged payload uses `-BuildOutput` to reference its assembly and native dependencies while keeping the harness framework-dependent.
 
 Direct publish also copies the application `LICENSE` and `THIRD-PARTY-NOTICES.md` from the project. For redistribution, use the release script: it additionally copies the original Assimp package licence and the .NET/Core and Windows Desktop runtime package licence/notice files, prefixed with their framework names to prevent filename collisions. A raw `dotnet publish` directory needs those runtime notices added from the matching restored runtime packages before distribution.
 
