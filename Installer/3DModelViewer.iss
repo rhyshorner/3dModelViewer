@@ -10,6 +10,11 @@
 #define AppExe "3dModelViewer.exe"
 #define ModelProgId "3dModelViewer.Personal.Model.7295A90E"
 
+; Only a fresh self-contained publish produced by Build-Release.ps1 is supported.
+#if !FileExists(StageDirectory + "\3dModelViewer.runtimeconfig.json") || !FileExists(StageDirectory + "\coreclr.dll") || !FileExists(StageDirectory + "\PresentationFramework.dll")
+  #error StageDirectory must contain the self-contained .NET WPF publish output.
+#endif
+
 [Setup]
 AppId={{7295A90E-1584-49A4-9743-A427B2F7E298}
 AppName={#EditionName}

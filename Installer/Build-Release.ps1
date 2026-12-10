@@ -3,11 +3,13 @@ param(
     [string]$DotNetPath = 'dotnet',
     [string]$InnoSetupPath,
     [string]$PythonPath = 'python',
-    [switch]$StageOnly
+    [switch]$StageOnly,
+    [switch]$ReplaceDownload
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot
 $projectFile = Join-Path $projectRoot '3dModelViewer.csproj'
+if ($StageOnly -and $ReplaceDownload) { throw '-ReplaceDownload requires installer compilation.' }
 if (![Environment]::Is64BitOperatingSystem) { throw 'A Windows x64 build host is required.' }
 
 [xml]$versionFile = Get-Content -LiteralPath (Join-Path $projectRoot 'ReleaseVersion.props') -Raw
@@ -24,6 +26,15 @@ if (!$StageOnly) {
             (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe')
             (Get-Command 'ISCC.exe' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -First 1)
         ) | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
+        if (!$InnoSetupPath) {
+            & $DotNetPath restore (Join-Path $PSScriptRoot 'InstallerTools.csproj')
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup tools restore failed.' }
+            $toolAssets = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'obj\project.assets.json') -Raw | ConvertFrom-Json
+            $tool = @($toolAssets.libraries.PSObject.Properties | Where-Object { $_.Name -like 'Tools.InnoSetup/*' })
+            $InnoSetupPath = $toolAssets.packageFolders.PSObject.Properties.Name |
+                ForEach-Object { Join-Path $_ "$($tool[0].Value.path)\tools\ISCC.exe" } |
+                Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+        }
     }
     if (!$InnoSetupPath -or !(Test-Path -LiteralPath $InnoSetupPath -PathType Leaf)) {
         throw 'Inno Setup 6 was not found. Supply -InnoSetupPath or use -StageOnly.'
@@ -36,12 +47,13 @@ $stage = Join-Path $work 'publish'
 $compiled = Join-Path $work 'compiled'
 New-Item -ItemType Directory -Path $stage, $compiled -Force | Out-Null
 try {
-    & $DotNetPath publish $projectFile -c Release -r win-x64 --self-contained true -o $stage `
+    & $DotNetPath publish $projectFile -c Release -f net10.0-windows -r win-x64 --self-contained true -o $stage `
         -p:PublishSingleFile=false -p:PublishTrimmed=false -p:PublishAot=false
     if ($LASTEXITCODE -ne 0) { throw "Release publish failed ($LASTEXITCODE)." }
     foreach ($file in @('3dModelViewer.exe', '3dModelViewer.dll', '3dModelViewer.deps.json',
         '3dModelViewer.runtimeconfig.json', 'AssimpNet.dll', 'assimp.dll', 'coreclr.dll',
-        'hostfxr.dll', 'hostpolicy.dll', 'PresentationFramework.dll', 'System.Private.CoreLib.dll')) {
+        'hostfxr.dll', 'hostpolicy.dll', 'PresentationFramework.dll', 'PresentationCore.dll',
+        'WindowsBase.dll', 'wpfgfx_cor3.dll', 'System.Private.CoreLib.dll', 'LICENSE', 'THIRD-PARTY-NOTICES.md')) {
         if (!(Test-Path -LiteralPath (Join-Path $stage $file) -PathType Leaf)) { throw "Missing published dependency: $file" }
     }
     $assembly = Get-Item -LiteralPath (Join-Path $stage '3dModelViewer.dll')
@@ -54,6 +66,29 @@ try {
     $runtime = Get-Content -LiteralPath (Join-Path $stage '3dModelViewer.runtimeconfig.json') -Raw | ConvertFrom-Json
     if ($runtime.runtimeOptions.tfm -ne 'net10.0' -or !$runtime.runtimeOptions.includedFrameworks) {
         throw 'Expected a self-contained .NET 10 runtime configuration.'
+    }
+    foreach ($name in @('Microsoft.NETCore.App', 'Microsoft.WindowsDesktop.App')) {
+        $framework = @($runtime.runtimeOptions.includedFrameworks | Where-Object { $_.name -eq $name -and $_.version -like '10.*' })
+        if ($framework.Count -ne 1) { throw "Missing bundled .NET 10 framework: $name" }
+    }
+    $deps = Get-Content -LiteralPath (Join-Path $stage '3dModelViewer.deps.json') -Raw | ConvertFrom-Json
+    if ($deps.runtimeTarget.name -notmatch '/win-x64$') { throw 'Expected a Windows x64 payload.' }
+    if (Get-ChildItem -LiteralPath $stage -Recurse -File | Where-Object { $_.Name -in @('3dViewer_3-5.exe', '3dModelViewer.exe.config') -or $_.FullName -match '[\\/]win-x86[\\/]' }) {
+        throw 'Legacy or x86 files found in the publish directory.'
+    }
+    foreach ($file in @('3dModelViewer.exe', 'assimp.dll', 'coreclr.dll', 'wpfgfx_cor3.dll')) {
+        $bytes = [IO.File]::ReadAllBytes((Join-Path $stage $file))
+        $pe = [BitConverter]::ToInt32($bytes, 0x3c)
+        if ([BitConverter]::ToUInt16($bytes, $pe + 4) -ne 0x8664) { throw "Expected x64 PE: $file" }
+    }
+    # Launch the actual self-contained apphost, independently of the validation harness runtime.
+    $app = Start-Process -FilePath (Join-Path $stage '3dModelViewer.exe') -WorkingDirectory $stage -PassThru
+    try {
+        if ($app.WaitForExit(5000)) { throw "Published application exited during startup ($($app.ExitCode))." }
+        $app.Refresh()
+        if (!$app.MainWindowHandle) { throw 'Published application did not create a window.' }
+    } finally {
+        if (!$app.HasExited) { Stop-Process -Id $app.Id }
     }
     $assets = Get-Content -LiteralPath (Join-Path $projectRoot 'obj\project.assets.json') -Raw | ConvertFrom-Json
     $assimp = @($assets.libraries.PSObject.Properties | Where-Object { $_.Name -like 'AssimpNet/*' })
@@ -110,6 +145,14 @@ try {
     $release = Join-Path $artifactRoot "release\$version\$run"
     New-Item -ItemType Directory -Path $release -Force | Out-Null
     Copy-Item -Path (Join-Path $compiled '*') -Destination $release
+    if ($ReplaceDownload) {
+        Copy-Item -LiteralPath $installer.FullName -Destination (Join-Path $PSScriptRoot $installerName) -Force
+        Copy-Item -LiteralPath "$($installer.FullName).sha256" -Destination (Join-Path $PSScriptRoot "$installerName.sha256") -Force
+        if ((Get-FileHash -LiteralPath (Join-Path $PSScriptRoot $installerName) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $hash) {
+            throw 'Maintained installer copy failed SHA-256 verification.'
+        }
+        Write-Host "Replaced maintained download: $(Join-Path $PSScriptRoot $installerName)"
+    }
     Write-Host "Local unsigned installer: $(Join-Path $release $installerName)"
     Write-Host "SHA-256: $hash"
 } finally {
